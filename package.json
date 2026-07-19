@@ -17,10 +17,18 @@
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.6.1",
+    "@react-three/postprocessing": "^3.0.4",
+    "@react-three/rapier": "^2.2.0",
+    "@types/three": "^0.185.1",
     "drizzle-orm": "0.45.2",
     "next": "16.2.6",
+    "postprocessing": "^6.39.3",
     "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "react-dom": "19.2.6",
+    "three": "^0.185.1",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.37.1",
