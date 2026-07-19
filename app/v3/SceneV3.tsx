@@ -604,11 +604,18 @@ function GameWorld({ controls, onHud, onEvent, quality, paused }: GameSceneProps
       user.position.z = MathUtils.clamp(user.position.z, -37.5, 38.5);
     }
 
+    const keeperHolding = engine.phase === "play" && engine.ballOwner === keeper.id;
+
     for (const actor of engine.actors) {
       if (actor.id === USER_ID) continue;
       if (actor.isKeeper) {
-        moveTarget.current.set(MathUtils.clamp(ballPosition.current.x, -7.8, 7.8), 0, -35.2);
-        moveActor(actor, moveTarget.current, 6.6, delta);
+        if (keeperHolding) {
+          actor.facing = 0;
+          actor.speed = MathUtils.lerp(actor.speed, 0, 0.22);
+        } else {
+          moveTarget.current.set(MathUtils.clamp(ballPosition.current.x, -7.8, 7.8), 0, -35.2);
+          moveActor(actor, moveTarget.current, 6.6, delta);
+        }
         actor.position.z = MathUtils.clamp(actor.position.z, -36.4, -32.2);
       } else if (engine.ballOwner === actor.id) {
         actor.holdTime += delta;
@@ -616,6 +623,11 @@ function GameWorld({ controls, onHud, onEvent, quality, paused }: GameSceneProps
         moveTarget.current.set(weave, 0, -37);
         moveActor(actor, moveTarget.current, 7.2, delta);
         if (actor.position.z < -24 || actor.holdTime > 5.5) kick(actor);
+      } else if (keeperHolding) {
+        const resetLaneX = ((actor.number % 5) - 2) * 6.2;
+        const resetLaneZ = 3 + ((actor.number * 7) % 24);
+        moveTarget.current.set(resetLaneX, 0, resetLaneZ);
+        moveActor(actor, moveTarget.current, 7.1, delta);
       } else {
         const lane = ((actor.number % 4) - 1.5) * 1.15;
         moveTarget.current.set(ballPosition.current.x + lane, 0, ballPosition.current.z + 0.7);
@@ -634,6 +646,11 @@ function GameWorld({ controls, onHud, onEvent, quality, paused }: GameSceneProps
       ball.current.setTranslation(foot, true);
       ball.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
       ballPosition.current.set(foot.x, foot.y, foot.z);
+    }
+
+    if (keeperHolding && keeper.id !== USER_ID && engine.phaseClock > 1.05) {
+      keeper.facing = 0;
+      kick(keeper, true);
     }
 
     if (controls.current.shoot) {
