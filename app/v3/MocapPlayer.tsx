@@ -16,7 +16,7 @@ import {
   Quaternion,
   Vector3,
 } from "three";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { ActorV3 } from "./types";
 
 const MODEL_URL = "/assets/v3/mocap-player.glb";
@@ -192,13 +192,17 @@ function RiggedKit({ actor, bones }: { actor: ActorV3; bones: Record<string, Bon
   );
 }
 
-export default function MocapPlayer({ actor, isUser }: { actor: ActorV3; isUser: boolean }) {
+export default function MocapPlayer({ actor, isUser, paused }: { actor: ActorV3; isUser: boolean; paused: boolean }) {
   const source = useGLTF(MODEL_URL);
   const rig = useMemo(() => cloneSkeleton(source.scene) as Group, [source.scene]);
   const root = useRef<Group>(null);
   const currentClip = useRef("");
   const previousPosition = useRef(actor.position.clone());
-  const { actions } = useAnimations(source.animations, rig);
+  const { actions, mixer } = useAnimations(source.animations, rig);
+
+  useEffect(() => {
+    mixer.timeScale = paused ? 0 : 1;
+  }, [mixer, paused]);
 
   const bones = useMemo(() => {
     const result: Record<string, Bone | undefined> = {};
@@ -230,6 +234,11 @@ export default function MocapPlayer({ actor, isUser }: { actor: ActorV3; isUser:
           : actor.speed > 0.65
             ? "Jog_Fwd_Loop"
             : "Idle_Loop";
+    const playbackRate = desired === "Sprint_Loop"
+      ? MathUtils.clamp(actor.speed / 7.2, 1.35, 1.7)
+      : desired === "Jog_Fwd_Loop"
+        ? MathUtils.clamp(actor.speed / 4.7, 1.22, 1.55)
+        : 1;
     if (desired !== currentClip.current) {
       const previousAction = actions[currentClip.current];
       const nextAction = actions[desired];
@@ -237,6 +246,7 @@ export default function MocapPlayer({ actor, isUser }: { actor: ActorV3; isUser:
       nextAction?.reset().fadeIn(0.16).play();
       currentClip.current = desired;
     }
+    actions[desired]?.setEffectiveTimeScale(playbackRate);
 
     if (actor.animation === "kick" && actor.actionClock > 0) {
       const progress = 1 - actor.actionClock / 0.58;

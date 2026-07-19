@@ -868,6 +868,73 @@ h1, h2, p { margin-top: 0; }
   background: var(--v3-ember);
 }
 
+.v3-status > span {
+  display: block;
+  margin-top: 4px;
+  color: rgba(255, 255, 255, .7);
+  font-size: 6px;
+  letter-spacing: .12em;
+}
+
+.v3-status.is-keeper {
+  border-color: rgba(241, 222, 69, .55);
+  box-shadow: 0 0 0 1px rgba(241, 222, 69, .12), 0 13px 35px rgba(0, 0, 0, .32);
+}
+
+.v3-key-guide {
+  position: absolute;
+  z-index: 12;
+  left: 50%;
+  bottom: 20px;
+  display: flex;
+  gap: 13px;
+  padding: 6px 10px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 4px;
+  color: rgba(255, 255, 255, .55);
+  background: rgba(2, 10, 7, .68);
+  backdrop-filter: blur(12px);
+  font-size: 5px;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+.v3-key-guide b { color: var(--v3-gold); font-weight: 700; }
+
+.v3-pause {
+  position: absolute;
+  z-index: 45;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  color: white;
+  background: radial-gradient(circle at center, rgba(19, 63, 40, .8), rgba(1, 8, 5, .94) 66%);
+  backdrop-filter: blur(9px);
+  text-align: center;
+}
+
+.v3-pause small { color: var(--v3-gold); font-size: 8px; letter-spacing: .22em; }
+.v3-pause h2 { margin: 0; font-family: var(--font-display), sans-serif; font-size: clamp(28px, 5vw, 58px); }
+.v3-pause p { margin: 0; color: rgba(255, 255, 255, .68); font-size: 8px; }
+.v3-pause p b { color: white; }
+.v3-pause button {
+  margin-top: 8px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 3px;
+  color: #07130e;
+  background: var(--v3-gold);
+  box-shadow: 6px 6px 0 var(--v3-ember);
+  cursor: pointer;
+  font: 700 8px var(--font-mono), monospace;
+  letter-spacing: .1em;
+}
+
+.v3-stage.is-paused canvas { filter: saturate(.68) brightness(.72); }
+
 .v3-feed {
   top: 91px;
   border: 1px solid rgba(255, 255, 255, .14);
@@ -950,6 +1017,7 @@ h1, h2, p { margin-top: 0; }
   .v3-feed { top: 70px; }
   .v3-status { bottom: 132px; }
   .v3-utility { top: 14px; bottom: auto; }
+  .v3-key-guide { display: none; }
 }
 
 @media (max-width: 560px) {

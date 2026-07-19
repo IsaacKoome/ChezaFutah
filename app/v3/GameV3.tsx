@@ -51,6 +51,7 @@ function makeCrowdBuffer(context: AudioContext) {
 export default function GameV3() {
   const [hud, setHud] = useState<HudSnapshot>(createInitialHud);
   const [muted, setMuted] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [quality, setQuality] = useState<V3Quality>("ultra");
   const [session, setSession] = useState(1);
   const controls = useRef<ControlState>({ up: false, down: false, left: false, right: false, sprint: false, shoot: false });
@@ -148,6 +149,20 @@ export default function GameV3() {
     void rig.context.close();
   }, []);
 
+  const togglePause = useCallback(() => {
+    setPaused((value) => {
+      Object.assign(controls.current, {
+        up: false,
+        down: false,
+        left: false,
+        right: false,
+        sprint: false,
+        shoot: false,
+      });
+      return !value;
+    });
+  }, []);
+
   useEffect(() => {
     const map: Record<string, keyof ControlState> = {
       ArrowUp: "up", w: "up", W: "up",
@@ -157,13 +172,19 @@ export default function GameV3() {
       Shift: "sprint",
     };
     const down = (event: KeyboardEvent) => {
+      if (event.code === "Space") {
+        event.preventDefault();
+        if (!event.repeat) togglePause();
+        return;
+      }
+      if (paused) return;
       if (map[event.key]) {
         event.preventDefault();
         controls.current[map[event.key]] = true;
       }
-      if (event.code === "Space") {
+      if (event.key === "Enter") {
         event.preventDefault();
-        controls.current.shoot = true;
+        if (!event.repeat) controls.current.shoot = true;
       }
     };
     const up = (event: KeyboardEvent) => {
@@ -175,7 +196,7 @@ export default function GameV3() {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
     };
-  }, []);
+  }, [paused, togglePause]);
 
   const hold = (control: keyof Pick<ControlState, "up" | "down" | "left" | "right" | "sprint">, value: boolean) => {
     controls.current[control] = value;
@@ -183,6 +204,7 @@ export default function GameV3() {
 
   const restart = () => {
     setHud(createInitialHud());
+    setPaused(false);
     setSession((value) => value + 1);
   };
 
@@ -192,7 +214,7 @@ export default function GameV3() {
 
   return (
     <main className="v2-shell v3-shell" onPointerDown={() => { void ensureAudio(); }}>
-      <div className="v2-stage v3-stage">
+      <div className={`v2-stage v3-stage ${paused ? "is-paused" : ""}`}>
         <Canvas
           key={session}
           shadows={quality !== "performance"}
@@ -203,7 +225,7 @@ export default function GameV3() {
           fallback={<div className="v2-webgl-fallback">This device needs WebGL to play ChezaFutah V3.</div>}
         >
           <Suspense fallback={null}>
-            <SceneV3 controls={controls} onHud={setHud} onEvent={playSfx} quality={quality} />
+            <SceneV3 controls={controls} onHud={setHud} onEvent={playSfx} quality={quality} paused={paused} />
             <Preload all />
           </Suspense>
         </Canvas>
@@ -232,10 +254,18 @@ export default function GameV3() {
           </ol>
         </aside>
 
-        <section className="v2-status v3-status">
+        <section className={`v2-status v3-status ${userIsKeeper ? "is-keeper" : ""}`}>
           <small>{userIsKeeper ? "YOU ARE THE KEEPER" : userHasBall ? "BALL AT YOUR FEET" : "WIN THE BALL"}</small>
           <strong>{hud.message}</strong>
+          {userIsKeeper && <span>GUARD WITH WASD / ARROWS · ENTER TO DISTRIBUTE</span>}
         </section>
+
+        <div className="v3-key-guide" aria-label="Keyboard controls">
+          <span>MOVE <b>WASD / ARROWS</b></span>
+          <span>SPRINT <b>SHIFT</b></span>
+          <span>SHOOT <b>ENTER</b></span>
+          <span>PAUSE <b>SPACE</b></span>
+        </div>
 
         <div className="v2-feed v3-feed">
           {hud.feed.slice(0, 3).map((item, index) => <span key={`${item}-${index}`}>{item}</span>)}
@@ -244,6 +274,7 @@ export default function GameV3() {
         <nav className="v2-utility v3-utility" aria-label="Game options">
           <button type="button" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Turn sound on" : "Mute sound"}>{muted ? "AUDIO OFF" : "STADIUM AUDIO"}</button>
           <button type="button" onClick={cycleQuality}>{quality.toUpperCase()}</button>
+          <button type="button" onClick={togglePause} aria-pressed={paused}>{paused ? "RESUME" : "PAUSE"}</button>
           <Link href="/v2">V2</Link>
           <Link href="/classic">CLASSIC</Link>
           <button type="button" onClick={restart}>RESTART</button>
@@ -255,6 +286,15 @@ export default function GameV3() {
             <h1>{ranked[0].id === USER_ID ? "YOU OWN THE STREET" : `${ranked[0].name} OWNS THE STREET`}</h1>
             <p>{ranked[0].goals} GOALS · {ranked[0].conceded} CONCEDED · {ranked[0].saves} SAVES</p>
             <button type="button" onClick={restart}>PLAY AGAIN</button>
+          </div>
+        )}
+
+        {paused && hud.phase !== "over" && (
+          <div className="v3-pause" role="dialog" aria-modal="true" aria-label="Match paused">
+            <small>MATCH PAUSED</small>
+            <h2>TAKE A BREATH.</h2>
+            <p><b>Space</b> resumes · <b>Enter</b> shoots · <b>WASD or arrows</b> move</p>
+            <button type="button" onClick={togglePause}>RESUME MATCH</button>
           </div>
         )}
 

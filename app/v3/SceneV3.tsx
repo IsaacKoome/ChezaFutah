@@ -32,6 +32,7 @@ type GameSceneProps = {
   onHud: (snapshot: HudSnapshot) => void;
   onEvent: (event: "kick" | "save" | "goal" | "whistle" | "tackle") => void;
   quality: V3Quality;
+  paused: boolean;
 };
 
 const STARTS: Array<[number, number]> = [
@@ -411,21 +412,28 @@ function CameraRig({ engine }: { engine: MatchEngine }) {
 
   useFrame((_, delta) => {
     const user = engine.actors.find((actor) => actor.id === USER_ID)!;
-    const targetZ = engine.phase === "goal" ? -33 : user.position.z;
-    desired.current.set(user.position.x * 0.42, 8.4, Math.min(35, targetZ + 15.5));
+    if (user.isKeeper) {
+      // Place the camera inside the goal and face upfield so the keeper can
+      // read approaching attackers and react before the shot arrives.
+      desired.current.set(user.position.x * 0.28, 5.8, -39.05);
+      lookAt.current.set(user.position.x * 0.16, 1.25, 5);
+    } else {
+      const targetZ = engine.phase === "goal" ? -33 : user.position.z;
+      desired.current.set(user.position.x * 0.42, 8.4, Math.min(35, targetZ + 15.5));
+      lookAt.current.set(user.position.x * 0.25, 1.15, Math.min(-7, user.position.z - 10));
+    }
     if (engine.cameraKick > 0) {
       desired.current.x += (Math.random() - 0.5) * engine.cameraKick;
       desired.current.y += (Math.random() - 0.5) * engine.cameraKick * 0.35;
       engine.cameraKick = Math.max(0, engine.cameraKick - delta * 2.8);
     }
     camera.position.lerp(desired.current, 1 - Math.exp(-delta * 3.2));
-    lookAt.current.set(user.position.x * 0.25, 1.15, Math.min(-7, user.position.z - 10));
     camera.lookAt(lookAt.current);
   });
   return null;
 }
 
-function GameWorld({ controls, onHud, onEvent, quality }: GameSceneProps) {
+function GameWorld({ controls, onHud, onEvent, quality, paused }: GameSceneProps) {
   const engine = useMemo(() => buildEngine(), []);
   const ball = useRef<RapierRigidBody>(null);
   const ballPosition = useRef(new Vector3(0, 0.55, -31));
@@ -468,7 +476,9 @@ function GameWorld({ controls, onHud, onEvent, quality }: GameSceneProps) {
     engine.phase = "play";
     engine.phaseClock = 0;
     engine.cameraKick = 0.34;
-    engine.message = keeperDistribution ? "MPIRA UKO HURU — KIMBIA!" : `${actor.name} AMEPIGA SHUTI!`;
+    engine.message = keeperDistribution
+      ? actor.id === USER_ID ? "MPIRA UWANJANI — LINDA LANGO!" : "MPIRA UKO HURU — KIMBIA!"
+      : `${actor.name} AMEPIGA SHUTI!`;
     onEvent("kick");
   };
 
@@ -507,6 +517,7 @@ function GameWorld({ controls, onHud, onEvent, quality }: GameSceneProps) {
   };
 
   useFrame((_, rawDelta) => {
+    if (paused) return;
     const delta = Math.min(rawDelta, 0.035);
     if (!ball.current) return;
     engine.phaseClock += delta;
@@ -540,7 +551,7 @@ function GameWorld({ controls, onHud, onEvent, quality }: GameSceneProps) {
         engine.lastTouch = scorer.id;
         engine.phase = "kickoff";
         engine.phaseClock = 0;
-        engine.message = scorer.id === USER_ID ? "ELEKEZA MPIRA · SHOOT KUANZA" : `${scorer.name} ANAANZA KUTOKA LANGONI`;
+        engine.message = scorer.id === USER_ID ? "ELEKEZA MPIRA · ENTER KUANZA" : `${scorer.name} ANAANZA KUTOKA LANGONI`;
         ball.current.setTranslation({ x: 0, y: 0.52, z: -33.8 }, true);
         publish();
       }
@@ -655,7 +666,7 @@ function GameWorld({ controls, onHud, onEvent, quality }: GameSceneProps) {
         keeper.animation = "save";
         keeper.actionClock = 0.82;
         engine.phaseClock = 0;
-        engine.message = keeper.id === USER_ID ? "SAVE! ELEKEZA NA UPIGE" : `${keeper.name} AMEOKOA!`;
+        engine.message = keeper.id === USER_ID ? "SAVE! ELEKEZA NA UPIGE ENTER" : `${keeper.name} AMEOKOA!`;
         pushFeed(engine, `🧤 ${keeper.name} AMEOKOA SHUTI`);
         onEvent("save");
       } else if (ballPosition.current.y < 1.1 && ballSpeed < 10.5) {
@@ -713,7 +724,7 @@ function GameWorld({ controls, onHud, onEvent, quality }: GameSceneProps) {
         <BallCollider args={[0.47]} />
         <Football />
       </RigidBody>
-      {engine.actors.map((actor) => <MocapPlayer key={actor.id} actor={actor} isUser={actor.id === USER_ID} />)}
+      {engine.actors.map((actor) => <MocapPlayer key={actor.id} actor={actor} isUser={actor.id === USER_ID} paused={paused} />)}
       <CameraRig engine={engine} />
     </>
   );
@@ -722,7 +733,7 @@ function GameWorld({ controls, onHud, onEvent, quality }: GameSceneProps) {
 export default function SceneV3(props: GameSceneProps) {
   return (
     <>
-      <Physics gravity={[0, -18, 0]} timeStep={1 / 60} interpolate>
+      <Physics gravity={[0, -18, 0]} timeStep={1 / 60} interpolate paused={props.paused}>
         <GameWorld {...props} />
       </Physics>
       {props.quality !== "performance" && (
