@@ -461,6 +461,7 @@ function GameWorld({ controls, onHud, onEvent, quality }: GameSceneProps) {
     actor.holdTime = 0;
     actor.animation = "kick";
     actor.actionClock = 0.58;
+    ball.current.wakeUp();
     ball.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
     ball.current.applyImpulse({ x: tempDirection.current.x * power, y: tempDirection.current.y * power, z: tempDirection.current.z * power }, true);
     ball.current.applyTorqueImpulse({ x: 2.8, y: 0.9, z: -tempDirection.current.x * 3.5 }, true);
@@ -548,6 +549,33 @@ function GameWorld({ controls, onHud, onEvent, quality }: GameSceneProps) {
 
     const user = findActor(USER_ID)!;
     const keeper = findActor(engine.keeperId)!;
+
+    // Match the street-game restart: nobody moves until the keeper has
+    // deliberately released the ball, then every outfield player races for it.
+    if (engine.phase === "kickoff") {
+      engine.ballOwner = keeper.id;
+      engine.lastTouch = keeper.id;
+      keeper.facing = 0;
+      engine.actors.forEach((actor) => {
+        actor.speed = MathUtils.lerp(actor.speed, 0, 0.22);
+      });
+
+      const kickoffBall = { x: keeper.position.x, y: 0.48, z: keeper.position.z + 0.78 };
+      ball.current.setTranslation(kickoffBall, true);
+      ball.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      ballPosition.current.set(kickoffBall.x, kickoffBall.y, kickoffBall.z);
+
+      if (keeper.id !== USER_ID && engine.phaseClock > 0.95) kick(keeper, true);
+      if (keeper.id === USER_ID && controls.current.shoot) kick(keeper, true);
+      controls.current.shoot = false;
+
+      if (engine.hudClock > 0.12) {
+        engine.hudClock = 0;
+        publish();
+      }
+      return;
+    }
+
     const xInput = Number(controls.current.right) - Number(controls.current.left);
     const zInput = Number(controls.current.down) - Number(controls.current.up);
     if (xInput || zInput) {
@@ -597,10 +625,7 @@ function GameWorld({ controls, onHud, onEvent, quality }: GameSceneProps) {
       ballPosition.current.set(foot.x, foot.y, foot.z);
     }
 
-    if (engine.phase === "kickoff" && engine.ballOwner === keeper.id) {
-      if (keeper.id !== USER_ID && engine.phaseClock > 1.2) kick(keeper, true);
-      if (keeper.id === USER_ID && controls.current.shoot) kick(keeper, true);
-    } else if (controls.current.shoot) {
+    if (controls.current.shoot) {
       if (engine.ballOwner === USER_ID) {
         kick(user, user.isKeeper);
       } else {

@@ -216,7 +216,7 @@ export default function MocapPlayer({ actor, isUser }: { actor: ActorV3; isUser:
     if (!root.current) return;
     const smoothing = 1 - Math.exp(-delta * 16);
     root.current.position.lerp(actor.position, smoothing);
-    root.current.rotation.y = MathUtils.lerp(root.current.rotation.y, actor.facing + Math.PI, smoothing);
+    root.current.rotation.y = MathUtils.lerp(root.current.rotation.y, actor.facing, smoothing);
     const measuredSpeed = actor.position.distanceTo(previousPosition.current) / Math.max(delta, 0.001);
     actor.speed = MathUtils.lerp(actor.speed, measuredSpeed, 0.16);
     previousPosition.current.copy(actor.position);
@@ -248,7 +248,7 @@ export default function MocapPlayer({ actor, isUser }: { actor: ActorV3; isUser:
   });
 
   return (
-    <group ref={root} position={actor.position.toArray()} rotation={[0, actor.facing + Math.PI, 0]} scale={1.62}>
+    <group ref={root} position={actor.position.toArray()} rotation={[0, actor.facing, 0]} scale={1.62}>
       <primitive object={rig} />
       <RiggedKit actor={actor} bones={bones} />
       <Html center position={[0, 2.12, 0]} distanceFactor={11} zIndexRange={[30, 0]}>
