@@ -3,27 +3,27 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://chezafutah.vercel.app"),
-  title: "ChezaFutah V2 — Mtaani Football, Reimagined",
+  title: "ChezaFutah V3 — Mtaani Football, Reimagined",
   description:
-    "A next-generation 3D Kenyan street-football game. Score, take the gloves, and defend your lead—every player for themselves.",
+    "A motion-captured 3D Kenyan street-football game with expressive players, stadium atmosphere and the original scorer-becomes-keeper rules.",
   openGraph: {
-    title: "ChezaFutah V2",
-    description: "Score. Take the gloves. Defend your lead.",
+    title: "ChezaFutah V3",
+    description: "Motion-captured mtaani football. Score. Take the gloves. Defend your lead.",
     type: "website",
     images: [
       {
-        url: "/chezafutah-v2-social.png",
+        url: "/og.png",
         width: 1664,
         height: 933,
-        alt: "ChezaFutah V2 footballer sprinting under Nairobi floodlights",
+        alt: "ChezaFutah V3 footballers competing under Nairobi floodlights",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ChezaFutah V2",
-    description: "Mtaani football, reimagined in 3D.",
-    images: ["/chezafutah-v2-social.png"],
+    title: "ChezaFutah V3",
+    description: "Motion-captured mtaani football, reimagined in 3D.",
+    images: ["/og.png"],
   },
 };
 

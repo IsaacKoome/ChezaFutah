@@ -22,7 +22,22 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Version 2
 
-The V2 match experience is now the home page. It includes:
+The V3 match experience is now the home page. V2 remains available at `/v2`, and the original V1 remains playable at `/classic`.
+
+### Version 3
+
+- A CC0 production humanoid rig with 43 captured animation clips, runtime blending for idle, jogging, sprinting, celebrations and goalkeeper movement, plus a football-specific procedural kick layer.
+- Articulated 3D kit pieces driven directly by the animation skeleton, including jersey fabric materials, shorts, socks, boots and keeper gloves.
+- Facial rigs with animated eyes, blinking, gaze, brows, nose, ears, mouth and match-dependent expressions.
+- A rebuilt Kanjo Grounds environment with concrete terraces, roofs, structural supports, perimeter fencing, benches, flags, Nairobi buildings, lit windows and a denser crowd.
+- Layered procedural stadium sound with crowd beds, chants, dynamic goal surges, ball impacts, tackles, saves and referee whistles.
+- Ultra, balanced and performance graphics profiles.
+
+Asset provenance and licensing are documented in `THIRD_PARTY_ASSETS.md`.
+
+### Version 2
+
+V2 includes:
 
 - A fully 3D floodlit Kenyan neighbourhood ground with stands, crowd, pitch detail, shadows, fog and broadcast camera movement.
 - Articulated procedural players with individual kits, skin tones, running animation, goalkeeper gloves and floating nameplates.
@@ -30,7 +45,7 @@ The V2 match experience is now the home page. It includes:
 - Six competing AI players, the original scorer-becomes-keeper rotation, standings, match commentary, sound and mobile touch controls.
 - Performance modes for high- and low-powered devices.
 
-The original V1 remains playable at `/classic`.
+V2 remains playable at `/v2`.
 
 ## Deploy to Vercel
 

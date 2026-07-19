@@ -2,17 +2,17 @@
 
 import dynamic from "next/dynamic";
 
-const GameV2 = dynamic(() => import("./v2/GameV2"), {
+const GameV3 = dynamic(() => import("./v3/GameV3"), {
   ssr: false,
   loading: () => (
     <main className="v2-loading">
       <div className="v2-loading__mark">CF</div>
       <p>Preparing Kanjo Grounds</p>
-      <span>LOADING MATCH ENGINE</span>
+      <span>LOADING V3 PLAYER RIGS</span>
     </main>
   ),
 });
 
 export default function Home() {
-  return <GameV2 />;
+  return <GameV3 />;
 }
